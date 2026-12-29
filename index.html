@@ -43,7 +43,7 @@ async function start(){
  if(!crypto.subtle)throw Error('请在浏览器中用 HTTPS 打开完整链接。');
  if(!/^[\w-]{43}$/.test(code))throw Error('这是内部预览。请使用包含 # 后全部字符的完整链接。');
  key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
- book=JSON.parse(new TextDecoder().decode(await unpack('pack.bin?v=2')));
+ book=JSON.parse(new TextDecoder().decode(await unpack('pack.bin?v=3')));
  q('#gate').hidden=true;q('#reader').hidden=false;load(0)
  }catch(e){q('#msg').textContent=/^请|^这/.test(e.message)?e.message:'请检查网络和预览链接，刷新后重试。';q('form').hidden=false}
 }

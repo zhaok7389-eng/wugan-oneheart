@@ -1,51 +1,106 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>五感律动 · 内部预览</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f8f6ee;color:#1e423a;font:16px/1.7 system-ui,sans-serif}main{max-width:440px;margin:16vh auto;padding:30px}h1{font:600 32px/1.4 "Songti SC",serif}nav{display:flex;background:#153c34;justify-content:center;padding-top:env(safe-area-inset-top)}button,input{font:inherit;border:none;padding:10px 14px;color:inherit}button{cursor:pointer;background:#153c34;color:#fff}nav button{font-size:clamp(13px,3.7vw,16px);padding:12px clamp(7px,2.6vw,38px);white-space:nowrap;border-bottom:3px solid transparent;color:#d3dfd4}button.on{border-color:#d2ac70;color:#fff}input{width:100%;border:1px solid #bfcabf;margin-bottom:12px}#reader{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}iframe{width:100%;height:100%;border:none} [hidden]{display:none!important}#err{position:fixed;bottom:0;left:0;background:#7e402e;padding:8px;color:#fff}</style>
-<main id="gate"><h1>五感律动</h1><p id="msg">正在打开内部预览…</p><form hidden><input aria-label="完整分享链接" placeholder="粘贴完整的预览链接" type="password" autocomplete="off"><button>进入预览</button></form></main>
-<div id="reader" hidden><nav><button>项目思路</button><button>动作复核</button><button>图文库</button><button>原刊校读</button></nav><iframe title="五感研究笔记" referrerpolicy="no-referrer"></iframe></div><button hidden id="err">图片加载失败，点此重试</button>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>五感律动 · 内部预览</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#243f36;background:#faf8f2;font:16px/1.75 -apple-system,"PingFang SC",system-ui,sans-serif;--song:"Songti SC",STSong,"Noto Serif CJK SC",serif}
+body{margin:0}[hidden]{display:none!important}
+#gate{width:min(87%,430px);margin:21svh auto 0;position:relative}
+#gate h1{font:600 42px/1.5 var(--song);letter-spacing:.13em;margin:14px 0}
+#gate small{font:14px var(--song);color:#805436;letter-spacing:.19em}
+#gate #msg{line-height:1.95;margin:0 0 28px}
+button,input{font:inherit;border:none;color:inherit;padding:0;background:transparent}button{cursor:pointer}input{border:1px solid #c8c6b7;background:#fffdf7;padding:14px;width:100%}form button{margin-top:16px;color:white;background:#244139;padding:10px 26px}
+#reader{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:env(safe-area-inset-top) max(5vw,(100% - 1450px)/2) 0;border-bottom:1px solid #d9d5c7}
+#brand{font:600 21px/1.3 var(--song);white-space:nowrap;letter-spacing:.12em}
+nav{display:flex;gap:clamp(20px,3vw,45px);align-items:center}
+nav button{font-size:15px;white-space:nowrap;line-height:1.45;padding:23px 0 21px;color:#475953;border-bottom:2px solid transparent}
+nav button[aria-current]{border-color:#81512a;color:#704524;font-weight:550}
+nav button:hover{color:#81512a}
+#sub{justify-content:center;gap:clamp(8px,4vw,38px);background:#203e36;padding:0 3%}
+#sub button{color:#fffef9;padding:10px 0 8px;font-size:14px}#sub button[aria-current]{border-color:#f1c291;color:#ffdcad}
+iframe{width:100%;height:100%;border:0;display:block;grid-row:3}
+#err{background:#743929;color:#fff;position:fixed;bottom:0;left:0;padding:12px;font-size:15px;z-index:1}
+@media(max-width:830px){header{justify-content:center;padding:env(safe-area-inset-top) 4% 0}#brand{display:none}nav{justify-content:space-between;gap:0;width:100%}nav button{font-size:clamp(12px,3.48vw,15px);padding:17px 0 15px}#sub{justify-content:space-between;padding:0 5%;gap:0}#sub button{font-size:clamp(12px,3.4vw,14px)}}
+</style></head><body>
+<main id="gate"><small>内部预览</small><h1>五感律动</h1><p id="msg">正在打开手册…</p><form hidden><input aria-label="完整分享链接" placeholder="粘贴完整分享链接" type="password" autocomplete="off" required><button>进入预览</button></form></main>
+<div id="reader" hidden><header><button id="brand"></button><nav id="nav" aria-label="主导航"></nav></header><nav id="sub" hidden aria-label="背景资料导航"></nav><iframe title="五感律动" referrerpolicy="no-referrer" allow="fullscreen"></iframe></div>
+<button hidden id="err" aria-live="polite">部分资料未加载，点此重试</button>
 <script>
 'use strict';
-const q=s=>document.querySelector(s),frame=q('iframe'),btns=Array.from(document.querySelectorAll('nav button')),cache=new Map(),failed=new Set();
-let key,book;
-const unpack=async path=>{let res=await fetch(path,{referrerPolicy:'no-referrer'});if(!res.ok)throw Error('network');let bytes=new Uint8Array(await res.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))};
+const q=s=>document.querySelector(s),frame=q('iframe'),cache=new Map(),failed=new Set();
+let key,book,current,loading=0;
+const unpack=async path=>{const res=await fetch(path,{referrerPolicy:'no-referrer'});if(!res.ok)throw Error('network');const bytes=new Uint8Array(await res.arrayBuffer());return crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12))};
+const readBook=async file=>JSON.parse(new TextDecoder().decode(await unpack(file)));
 function asset(name){
- if(!cache.has(name)){let [path,mime]=book.map[name];cache.set(name,unpack(path).then(b=>URL.createObjectURL(new Blob([b],{type:mime}))).catch(e=>{cache.delete(name);throw e}))}
+ if(!cache.has(name)){const [path,mime]=book.map[name];cache.set(name,unpack(path).then(b=>URL.createObjectURL(new Blob([b],{type:mime}))).catch(e=>{cache.delete(name);throw e}))}
  return cache.get(name)
 }
 async function paint(el,name,a){
+ if(!name)return;
  el.dataset.wait=name;el.removeAttribute('src');if(a)a.removeAttribute('href');
- try{let u=await asset(name);if(el.dataset.wait===name){el.src=u;if(a)a.href=u}}catch{failed.add([el,name,a]);q('#err').hidden=false}
+ try{let u=await asset(name);if(el.dataset.wait===name){el.src=u;if(a)a.href=u}}catch{if(el.isConnected&&el.ownerDocument===frame.contentDocument){failed.add([el,name,a]);q('#err').hidden=false}}
 }
 q('#err').onclick=()=>{let list=[...failed];failed.clear();q('#err').hidden=true;list.forEach(args=>{if(args[0].isConnected&&args[0].dataset.wait===args[1])paint(...args)})};
-function load(i,anchor=''){
- btns.forEach((b,j)=>b.classList.toggle('on',i===j));
+function jump(id){
+ const d=frame.contentDocument,dest=d.getElementById(id);if(!dest)return;
+ let el=dest;while(el){if(el.tagName==='DETAILS')el.open=true;el=el.parentElement}
+ dest.scrollIntoView({block:'start'});if(dest.matches('[data-line]')){if(d.hilite)d.hilite.style.removeProperty('background');dest.style.background='#f8dfb0';d.hilite=dest}
+}
+function openFile(name,d){
+ const [path,mime]=book.map[name],view=mime==='application/pdf'||mime.startsWith('image/');
+ let tab=null;
+ if(view){tab=window.open('about:blank','_blank');if(tab){tab.opener=null;tab.document.body.textContent='正在读取…'}}
+ asset(name).then(url=>{
+  if(tab&&!tab.closed){tab.location.replace(url);return}
+  const a=d.createElement('a');a.href=url;a.download=name.split('/').pop();d.body.append(a);a.click();a.remove()
+ }).catch(()=>{if(tab)tab.close();alert('资料读取失败，请重新点击。')})
+}
+function traverse(i,anchor=''){
+ if(i===current&&!anchor){frame.contentWindow.scrollTo(0,0);return}
+ const st={i,anchor};
+ history.replaceState({...history.state,offset:frame.contentWindow.scrollY},'');history.pushState(st,'');load(st)
+}
+function load({i,anchor='',offset}){
+ if(!Number.isInteger(i)||!book.pages[i])return;
+ const serial=++loading;
+ current=i;failed.clear();q('#err').hidden=true;
+ q('#sub').hidden=i>=4;
+ for(const b of q('#reader').querySelectorAll('nav button')){
+  if(+b.dataset.i===i||(i<4&&+b.dataset.i===7))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
+ }
  frame.onload=()=>{
- let w=frame.contentWindow,d=frame.contentDocument;
+ if(serial!==loading)return;
+ const w=frame.contentWindow,d=frame.contentDocument;
  if(!d.querySelector('main'))return;
- let io=new w.IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);paint(e.target,e.target.dataset.src)}}),{rootMargin:'360px'});
+ frame.title=d.title;document.title=d.title+' · 内部预览';
+ const io=new w.IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);paint(e.target,e.target.dataset.src)}}),{rootMargin:'350px'});
  const watch=n=>{if(n.nodeType!==1)return;if(n.matches('img[data-src]'))io.observe(n);n.querySelectorAll('img[data-src]').forEach(el=>io.observe(el))};
  watch(d.body);new w.MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(watch))).observe(d.body,{subtree:true,childList:true});
- const jump=id=>{let dest=d.getElementById(id);if(dest)dest.scrollIntoView({block:'start'})};
- d.addEventListener('click',async ev=>{
+ d.addEventListener('click',ev=>{
  if(ev.defaultPrevented)return;const a=ev.target.closest('a');if(!a)return;
- const url=a.getAttribute('href')||'';if(url.startsWith('https://')||url.startsWith('blob:'))return;
+ const url=a.getAttribute('href')||'';if(url.startsWith('https://')||url.startsWith('blob:')){a.target='_blank';a.rel='noreferrer noopener';return}
  ev.preventDefault();let [path,id]=url.split('#');if(!path&&id){jump(id);return}
- let idx=['两种收手.html','动作复核.html','打开资料库.html','原刊校读.html'].indexOf(path);if(idx>=0){load(idx,id);return}
- if(book.map[path]){let t=d.createElement('a');t.href=await asset(path);if(path.startsWith('图片/')){t.target='_blank';t.rel='noreferrer'}else t.download=path.split('/').pop();d.body.append(t);t.click();t.remove()}
+ let idx=book.names.indexOf(path);if(idx>=0){traverse(idx,id);return}
+ if(book.map[path])openFile(path,d)
  });
- if(anchor){jump(anchor);w.requestAnimationFrame(()=>jump(anchor))}
+ if(offset!==undefined)w.scrollTo(0,offset);else if(anchor){jump(anchor);w.requestAnimationFrame(()=>jump(anchor))}
  };
  frame.srcdoc=book.pages[i]
 }
-btns.forEach((b,i)=>b.onclick=()=>load(i));
+function populate(nav,names,start){
+ names.forEach((name,n)=>{const b=document.createElement('button');b.textContent=name;b.dataset.i=start+n;b.onclick=()=>traverse(start+n);q(nav).append(b)})
+}
 async function start(){
  const code=location.hash.slice(1).trim();
  try{
  if(!crypto.subtle)throw Error('请在浏览器中用 HTTPS 打开完整链接。');
  if(!/^[\w-]{43}$/.test(code))throw Error('这是内部预览。请使用包含 # 后全部字符的完整链接。');
  key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
- book=JSON.parse(new TextDecoder().decode(await unpack('pack.bin?v=3')));
- q('#gate').hidden=true;q('#reader').hidden=false;load(0)
+ const [prev,issue]=await Promise.all([readBook('pack.bin?v=3'),readBook('book/issue.bin?v=4')]);
+ book={...issue,pages:prev.pages.concat(issue.pages),map:{...prev.map,...issue.map}};
+ populate('#nav',issue.nav,4);populate('#sub',issue.research,0);q('#brand').textContent=issue.brand;q('#brand').onclick=()=>traverse(4);
+ q('#gate').hidden=true;q('#reader').hidden=false;
+ history.replaceState({i:4},'');window.onpopstate=e=>load(e.state||{i:4});load({i:4});
  }catch(e){q('#msg').textContent=/^请|^这/.test(e.message)?e.message:'请检查网络和预览链接，刷新后重试。';q('form').hidden=false}
 }
-q('form').onsubmit=e=>{e.preventDefault();let code=q('input').value.trim().split('#').pop();location.replace('#'+code);location.reload()};window.onhashchange=()=>location.reload();start();
-</script></html>
+q('form').onsubmit=e=>{e.preventDefault();let code=q('input').value.trim().split('#').pop();if(!/^[\w-]{43}$/.test(code)){q('#msg').textContent='链接不完整，请复制含 # 后全部字符的预览链接。';return}location.replace('#'+code);location.reload()};window.onhashchange=()=>location.reload();start();
+</script></body></html>

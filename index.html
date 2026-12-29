@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>五感律动 · 内部预览</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#f8f6ee;color:#1e423a;font:16px/1.7 system-ui,sans-serif}main{max-width:440px;margin:16vh auto;padding:30px}h1{font:600 32px/1.4 "Songti SC",serif}nav{display:flex;background:#153c34;justify-content:center;padding-top:env(safe-area-inset-top)}button,input{font:inherit;border:none;padding:10px 14px;color:inherit}button{cursor:pointer;background:#153c34;color:#fff}nav button{font-size:15px;padding:12px clamp(14px,5vw,38px);border-bottom:3px solid transparent;color:#d3dfd4}button.on{border-color:#d2ac70;color:#fff}input{width:100%;border:1px solid #bfcabf;margin-bottom:12px}#reader{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}iframe{width:100%;height:100%;border:none} [hidden]{display:none!important}#err{position:fixed;bottom:0;left:0;background:#7e402e;padding:8px;color:#fff}</style>
+<style>*{box-sizing:border-box}body{margin:0;background:#f8f6ee;color:#1e423a;font:16px/1.7 system-ui,sans-serif}main{max-width:440px;margin:16vh auto;padding:30px}h1{font:600 32px/1.4 "Songti SC",serif}nav{display:flex;background:#153c34;justify-content:center;padding-top:env(safe-area-inset-top)}button,input{font:inherit;border:none;padding:10px 14px;color:inherit}button{cursor:pointer;background:#153c34;color:#fff}nav button{font-size:clamp(13px,3.7vw,16px);padding:12px clamp(7px,2.6vw,38px);white-space:nowrap;border-bottom:3px solid transparent;color:#d3dfd4}button.on{border-color:#d2ac70;color:#fff}input{width:100%;border:1px solid #bfcabf;margin-bottom:12px}#reader{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}iframe{width:100%;height:100%;border:none} [hidden]{display:none!important}#err{position:fixed;bottom:0;left:0;background:#7e402e;padding:8px;color:#fff}</style>
 <main id="gate"><h1>五感律动</h1><p id="msg">正在打开内部预览…</p><form hidden><input aria-label="完整分享链接" placeholder="粘贴完整的预览链接" type="password" autocomplete="off"><button>进入预览</button></form></main>
-<div id="reader" hidden><nav><button>项目思路</button><button>动作复核</button><button>图文资料库</button></nav><iframe title="五感研究笔记" referrerpolicy="no-referrer"></iframe></div><button hidden id="err">图片加载失败，点此重试</button>
+<div id="reader" hidden><nav><button>项目思路</button><button>动作复核</button><button>图文库</button><button>原刊校读</button></nav><iframe title="五感研究笔记" referrerpolicy="no-referrer"></iframe></div><button hidden id="err">图片加载失败，点此重试</button>
 <script>
 'use strict';
 const q=s=>document.querySelector(s),frame=q('iframe'),btns=Array.from(document.querySelectorAll('nav button')),cache=new Map(),failed=new Set();
@@ -29,7 +29,7 @@ function load(i,anchor=''){
  if(ev.defaultPrevented)return;const a=ev.target.closest('a');if(!a)return;
  const url=a.getAttribute('href')||'';if(url.startsWith('https://')||url.startsWith('blob:'))return;
  ev.preventDefault();let [path,id]=url.split('#');if(!path&&id){jump(id);return}
- let idx=['两种收手.html','动作复核.html','打开资料库.html'].indexOf(path);if(idx>=0){load(idx,id);return}
+ let idx=['两种收手.html','动作复核.html','打开资料库.html','原刊校读.html'].indexOf(path);if(idx>=0){load(idx,id);return}
  if(book.map[path]){let t=d.createElement('a');t.href=await asset(path);if(path.startsWith('图片/')){t.target='_blank';t.rel='noreferrer'}else t.download=path.split('/').pop();d.body.append(t);t.click();t.remove()}
  });
  if(anchor){jump(anchor);w.requestAnimationFrame(()=>jump(anchor))}
@@ -43,7 +43,7 @@ async function start(){
  if(!crypto.subtle)throw Error('请在浏览器中用 HTTPS 打开完整链接。');
  if(!/^[\w-]{43}$/.test(code))throw Error('这是内部预览。请使用包含 # 后全部字符的完整链接。');
  key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
- book=JSON.parse(new TextDecoder().decode(await unpack('pack.bin')));
+ book=JSON.parse(new TextDecoder().decode(await unpack('pack.bin?v=2')));
  q('#gate').hidden=true;q('#reader').hidden=false;load(0)
  }catch(e){q('#msg').textContent=/^请|^这/.test(e.message)?e.message:'请检查网络和预览链接，刷新后重试。';q('form').hidden=false}
 }
